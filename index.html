@@ -1,534 +1,558 @@
-import React, { useState } from "react";
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CM Assessment — iPad Demo</title>
+    <!-- Tailwind CDN (JIT with arbitrary values enabled) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React 18 UMD + Babel for in-browser JSX transform -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      html, body { background: #f6f7fb; }
+    </style>
+  </head>
+  <body class="min-h-screen">
+    <div id="root" class="py-6"></div>
 
-const gradientBg =
-  "bg-[radial-gradient(1200px_800px_at_-10%_-10%,#cfe7ff,transparent_40%),radial-gradient(1200px_800px_at_110%_110%,#ffc3da,transparent_40%),linear-gradient(135deg,#cfe7ff_0%,#ffc3da_100%)]";
+    <script type="text/babel">
+      const { useState } = React;
 
-function Screen({ children }) {
-  return (
-    <div className={`min-h-[1024px] w-[768px] mx-auto p-6 md:p-10 ${gradientBg} rounded-[36px] shadow-xl border border-white/40`}>{children}</div>
-  );
-}
+      const gradientBg =
+        "bg-[radial-gradient(1200px_800px_at_-10%_-10%,#cfe7ff,transparent_40%),radial-gradient(1200px_800px_at_110%_110%,#ffc3da,transparent_40%),linear-gradient(135deg,#cfe7ff_0%,#ffc3da_100%)]";
 
-function BigTitle({ children }) {
-  return <h1 className="text-white text-5xl font-extrabold text-center mb-8">{children}</h1>;
-}
+      function Screen({ children }) {
+        return (
+          <div className={`min-h-[1024px] w-[768px] mx-auto p-6 md:p-10 ${gradientBg} rounded-[36px] shadow-xl border border-white/40`}>{children}</div>
+        );
+      }
 
-function Chip({ label, selected, onClick }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`w-full rounded-2xl px-6 py-5 text-2xl font-semibold shadow-md transition ${
-        selected ? "bg-[#5b3e86] text-white" : "bg-white/90 text-[#33224d]"
-      }`}
-    >
-      {label}
-    </button>
-  );
-}
+      function BigTitle({ children }) {
+        return <h1 className="text-white text-5xl font-extrabold text-center mb-8">{children}</h1>;
+      }
 
-function TextField({ label, value, onChange, placeholder }) {
-  return (
-    <label className="block mb-4">
-      <div className="text-[#2b1d45] font-semibold mb-2 text-xl">{label}</div>
-      <input
-        className="w-full rounded-2xl px-5 py-4 text-xl bg-white/90 shadow"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-      />
-    </label>
-  );
-}
-
-export default function App() {
-  const [step, setStep] = useState("demographics_language");
-  const [answers, setAnswers] = useState({
-    // Demographics
-    language: "",
-    languageOther: "",
-    interpreter: "",
-    relation: "",
-    relationOther: "",
-    name: "",
-    dob: "",
-    // Section 2
-    reasonVisit: "",
-    reasonOther: "",
-    conditions: [],
-    conditionOther: "",
-    readmit: "",
-    dialysis: "",
-    dialysisFreq: "",
-    dialysisFreqOther: "",
-    dialysisWhere: "",
-    dialysisWhereOther: "",
-    dialysisTransport: "",
-    dialysisTransportDetail: "",
-    dialysisTransportOther: "",
-    dialysisWheelchair: "",
-    dialysisTravelSafe: "",
-  });
-
-  const toggleCondition = (cond) => {
-    setAnswers((a) => {
-      const exists = a.conditions.includes(cond);
-      const newList = exists ? a.conditions.filter((c) => c !== cond) : [...a.conditions, cond];
-      return { ...a, conditions: newList };
-    });
-  };
-
-  return (
-    <Screen>
-      {/* ===== DEMOGRAPHICS (Section 1) ===== */}
-      {step === "demographics_language" && (
-        <div className="flex flex-col items-center gap-8">
-          <BigTitle>Preferred Language</BigTitle>
-          <div className="grid gap-4 w-full md:w-[540px]">
-            {["English", "Spanish / Española", "Chinese / 中文", "Other"].map((label) => (
-              <Chip
-                key={label}
-                label={label}
-                selected={answers.language === label}
-                onClick={() => {
-                  setAnswers({ ...answers, language: label });
-                  if (label === "Other") setStep("demographics_language_other");
-                  else setStep("demographics_interpreter");
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {step === "demographics_language_other" && (
-        <div className="flex flex-col gap-6">
-          <BigTitle>Specify Language</BigTitle>
-          <TextField
-            label="Other Language"
-            value={answers.languageOther}
-            onChange={(v) => setAnswers({ ...answers, languageOther: v })}
-            placeholder="Type your language"
-          />
+      function Chip({ label, selected, onClick }) {
+        return (
           <button
-            className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold"
-            onClick={() => setStep("demographics_interpreter")}
+            onClick={onClick}
+            className={`w-full rounded-2xl px-6 py-5 text-2xl font-semibold shadow-md transition ${
+              selected ? "bg-[#5b3e86] text-white" : "bg-white/90 text-[#33224d]"
+            }`}
           >
-            Continue
+            {label}
           </button>
-        </div>
-      )}
+        );
+      }
 
-      {step === "demographics_interpreter" && (
-        <div className="flex flex-col gap-6 items-center">
-          <BigTitle>Do you need an interpreter?</BigTitle>
-          <div className="grid gap-4 w-full md:w-[540px]">
-            {["Yes", "No"].map((label) => (
-              <Chip
-                key={label}
-                label={label}
-                selected={answers.interpreter === label}
-                onClick={() => {
-                  setAnswers({ ...answers, interpreter: label });
-                  setStep("demographics_relation");
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+      function TextField({ label, value, onChange, placeholder }) {
+        return (
+          <label className="block mb-4">
+            <div className="text-[#2b1d45] font-semibold mb-2 text-xl">{label}</div>
+            <input
+              className="w-full rounded-2xl px-5 py-4 text-xl bg-white/90 shadow"
+              value={value}
+              onChange={(e) => onChange(e.target.value)}
+              placeholder={placeholder}
+            />
+          </label>
+        );
+      }
 
-      {step === "demographics_relation" && (
-        <div className="flex flex-col gap-6 items-center">
-          <BigTitle>Relationship to Patient</BigTitle>
-          <div className="grid gap-4 w-full md:w-[540px]">
-            {["Self (I am the patient)", "Family Member", "Friend", "Legal Guardian/Caregiver", "Other"].map((label) => (
-              <Chip
-                key={label}
-                label={label}
-                selected={answers.relation === label}
-                onClick={() => {
-                  setAnswers({ ...answers, relation: label });
-                  if (label === "Other") setStep("demographics_relation_other");
-                  else setStep("demographics_name");
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+      function App() {
+        const [step, setStep] = useState("demographics_language");
+        const [answers, setAnswers] = useState({
+          // Demographics
+          language: "",
+          languageOther: "",
+          interpreter: "",
+          relation: "",
+          relationOther: "",
+          name: "",
+          dob: "",
+          // Section 2
+          reasonVisit: "",
+          reasonOther: "",
+          conditions: [],
+          conditionOther: "",
+          readmit: "",
+          dialysis: "",
+          dialysisFreq: "",
+          dialysisFreqOther: "",
+          dialysisWhere: "",
+          dialysisWhereOther: "",
+          dialysisTransport: "",
+          dialysisTransportDetail: "",
+          dialysisTransportOther: "",
+          dialysisWheelchair: "",
+          dialysisTravelSafe: "",
+        });
 
-      {step === "demographics_relation_other" && (
-        <div className="flex flex-col gap-6">
-          <BigTitle>Specify Relationship</BigTitle>
-          <TextField
-            label="Other Relationship"
-            value={answers.relationOther}
-            onChange={(v) => setAnswers({ ...answers, relationOther: v })}
-            placeholder="Describe relationship"
-          />
-          <button
-            className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold"
-            onClick={() => setStep("demographics_name")}
-          >
-            Continue
-          </button>
-        </div>
-      )}
+        const toggleCondition = (cond) => {
+          setAnswers((a) => {
+            const exists = a.conditions.includes(cond);
+            const newList = exists ? a.conditions.filter((c) => c !== cond) : [...a.conditions, cond];
+            return { ...a, conditions: newList };
+          });
+        };
 
-      {step === "demographics_name" && (
-        <div className="flex flex-col gap-6">
-          <BigTitle>Patient Identification</BigTitle>
-          <TextField
-            label="What’s your name?"
-            value={answers.name}
-            onChange={(v) => setAnswers({ ...answers, name: v })}
-            placeholder="Enter full name"
-          />
-          <TextField
-            label="What’s your birthday? (MM/DD/YYYY)"
-            value={answers.dob}
-            onChange={(v) => setAnswers({ ...answers, dob: v })}
-            placeholder="MM/DD/YYYY"
-          />
-          <button
-            className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold"
-            onClick={() => setStep("section2_about_health")}
-          >
-            Continue
-          </button>
-        </div>
-      )}
+        return (
+          <Screen>
+            {/* ===== DEMOGRAPHICS (Section 1) ===== */}
+            {step === "demographics_language" && (
+              <div className="flex flex-col items-center gap-8">
+                <BigTitle>Preferred Language</BigTitle>
+                <div className="grid gap-4 w-full md:w-[540px]">
+                  {["English", "Spanish / Española", "Chinese / 中文", "Other"].map((label) => (
+                    <Chip
+                      key={label}
+                      label={label}
+                      selected={answers.language === label}
+                      onClick={() => {
+                        setAnswers({ ...answers, language: label });
+                        if (label === "Other") setStep("demographics_language_other");
+                        else setStep("demographics_interpreter");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
 
-      {/* ===== SECTION 2: About Health ===== */}
-      {step === "section2_about_health" && (
-        <div className="flex flex-col gap-6">
-          <BigTitle>What brought you to the hospital today?</BigTitle>
-          <div className="grid gap-4 w-full md:w-[540px]">
-            {["Illness (e.g., infection, chronic condition worsening)", "Injury or accident", "Surgery or procedure", "Other"].map((label) => (
-              <Chip
-                key={label}
-                label={label}
-                selected={answers.reasonVisit === label}
-                onClick={() => {
-                  setAnswers({ ...answers, reasonVisit: label });
-                  if (label === "Other") setStep("section2_reason_other");
-                  else setStep("section2_conditions");
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+            {step === "demographics_language_other" && (
+              <div className="flex flex-col gap-6">
+                <BigTitle>Specify Language</BigTitle>
+                <TextField
+                  label="Other Language"
+                  value={answers.languageOther}
+                  onChange={(v) => setAnswers({ ...answers, languageOther: v })}
+                  placeholder="Type your language"
+                />
+                <button
+                  className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold"
+                  onClick={() => setStep("demographics_interpreter")}
+                >
+                  Continue
+                </button>
+              </div>
+            )}
 
-      {step === "section2_reason_other" && (
-        <div className="flex flex-col gap-6">
-          <BigTitle>Please describe</BigTitle>
-          <TextField
-            label="Other reason for visit"
-            value={answers.reasonOther}
-            onChange={(v) => setAnswers({ ...answers, reasonOther: v })}
-            placeholder="Describe reason"
-          />
-          <button
-            className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold"
-            onClick={() => setStep("section2_conditions")}
-          >
-            Continue
-          </button>
-        </div>
-      )}
+            {step === "demographics_interpreter" && (
+              <div className="flex flex-col gap-6 items-center">
+                <BigTitle>Do you need an interpreter?</BigTitle>
+                <div className="grid gap-4 w-full md:w-[540px]">
+                  {["Yes", "No"].map((label) => (
+                    <Chip
+                      key={label}
+                      label={label}
+                      selected={answers.interpreter === label}
+                      onClick={() => {
+                        setAnswers({ ...answers, interpreter: label });
+                        setStep("demographics_relation");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
 
-      {step === "section2_conditions" && (
-        <div className="flex flex-col gap-6">
-          <BigTitle>Long-term Health Conditions</BigTitle>
-          <div className="grid gap-4 w-full md:w-[540px]">
-            {["Diabetes", "High blood pressure", "Heart disease / heart failure", "Breathing problems (e.g., asthma, COPD)", "Cancer", "Kidney disease", "Other"].map((label) => (
-              <Chip
-                key={label}
-                label={label}
-                selected={answers.conditions.includes(label)}
-                onClick={() => {
-                  toggleCondition(label);
-                  if (label === "Other") setStep("section2_conditions_other");
-                }}
-              />
-            ))}
-          </div>
-          <button
-            className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold"
-            onClick={() => setStep("section2_readmit")}
-          >
-            Continue
-          </button>
-        </div>
-      )}
+            {step === "demographics_relation" && (
+              <div className="flex flex-col gap-6 items-center">
+                <BigTitle>Relationship to Patient</BigTitle>
+                <div className="grid gap-4 w-full md:w-[540px]">
+                  {["Self (I am the patient)", "Family Member", "Friend", "Legal Guardian/Caregiver", "Other"].map((label) => (
+                    <Chip
+                      key={label}
+                      label={label}
+                      selected={answers.relation === label}
+                      onClick={() => {
+                        setAnswers({ ...answers, relation: label });
+                        if (label === "Other") setStep("demographics_relation_other");
+                        else setStep("demographics_name");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
 
-      {step === "section2_conditions_other" && (
-        <div className="flex flex-col gap-6">
-          <BigTitle>Specify Other Condition</BigTitle>
-          <TextField
-            label="Other Condition"
-            value={answers.conditionOther}
-            onChange={(v) => setAnswers({ ...answers, conditionOther: v })}
-            placeholder="Describe condition"
-          />
-          <button
-            className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold"
-            onClick={() => setStep("section2_readmit")}
-          >
-            Continue
-          </button>
-        </div>
-      )}
+            {step === "demographics_relation_other" && (
+              <div className="flex flex-col gap-6">
+                <BigTitle>Specify Relationship</BigTitle>
+                <TextField
+                  label="Other Relationship"
+                  value={answers.relationOther}
+                  onChange={(v) => setAnswers({ ...answers, relationOther: v })}
+                  placeholder="Describe relationship"
+                />
+                <button
+                  className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold"
+                  onClick={() => setStep("demographics_name")}
+                >
+                  Continue
+                </button>
+              </div>
+            )}
 
-      {step === "section2_readmit" && (
-        <div className="flex flex-col gap-6 items-center">
-          <BigTitle>Have you been readmitted in last 30 days?</BigTitle>
-          <div className="grid gap-4 w-full md:w-[540px]">
-            {["Yes", "No"].map((label) => (
-              <Chip
-                key={label}
-                label={label}
-                selected={answers.readmit === label}
-                onClick={() => {
-                  setAnswers({ ...answers, readmit: label });
-                  setStep("section2_dialysis");
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+            {step === "demographics_name" && (
+              <div className="flex flex-col gap-6">
+                <BigTitle>Patient Identification</BigTitle>
+                <TextField
+                  label="What’s your name?"
+                  value={answers.name}
+                  onChange={(v) => setAnswers({ ...answers, name: v })}
+                  placeholder="Enter full name"
+                />
+                <TextField
+                  label="What’s your birthday? (MM/DD/YYYY)"
+                  value={answers.dob}
+                  onChange={(v) => setAnswers({ ...answers, dob: v })}
+                  placeholder="MM/DD/YYYY"
+                />
+                <button
+                  className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold"
+                  onClick={() => setStep("section2_about_health")}
+                >
+                  Continue
+                </button>
+              </div>
+            )}
 
-      {step === "section2_dialysis" && (
-        <div className="flex flex-col gap-6 items-center">
-          <BigTitle>Are you currently receiving dialysis?</BigTitle>
-          <div className="grid gap-4 w-full md:w-[540px]">
-            {["Yes", "No"].map((label) => (
-              <Chip
-                key={label}
-                label={label}
-                selected={answers.dialysis === label}
-                onClick={() => {
-                  setAnswers({ ...answers, dialysis: label });
-                  if (label === "Yes") setStep("section2_dialysis_freq");
-                  else setStep("section3_placeholder");
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+            {/* ===== SECTION 2: About Health ===== */}
+            {step === "section2_about_health" && (
+              <div className="flex flex-col gap-6">
+                <BigTitle>What brought you to the hospital today?</BigTitle>
+                <div className="grid gap-4 w-full md:w-[540px]">
+                  {["Illness (e.g., infection, chronic condition worsening)", "Injury or accident", "Surgery or procedure", "Other"].map((label) => (
+                    <Chip
+                      key={label}
+                      label={label}
+                      selected={answers.reasonVisit === label}
+                      onClick={() => {
+                        setAnswers({ ...answers, reasonVisit: label });
+                        if (label === "Other") setStep("section2_reason_other");
+                        else setStep("section2_conditions");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
 
-      {step === "section2_dialysis_freq" && (
-        <div className="flex flex-col gap-6 items-center">
-          <BigTitle>How often do you receive dialysis?</BigTitle>
-          <div className="grid gap-4 w-full md:w-[540px]">
-            {["Three times a week", "Twice a week", "Other"].map((label) => (
-              <Chip
-                key={label}
-                label={label}
-                selected={answers.dialysisFreq === label}
-                onClick={() => {
-                  setAnswers({ ...answers, dialysisFreq: label });
-                  if (label === "Other") setStep("section2_dialysis_freq_other");
-                  else setStep("section2_dialysis_where");
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+            {step === "section2_reason_other" && (
+              <div className="flex flex-col gap-6">
+                <BigTitle>Please describe</BigTitle>
+                <TextField
+                  label="Other reason for visit"
+                  value={answers.reasonOther}
+                  onChange={(v) => setAnswers({ ...answers, reasonOther: v })}
+                  placeholder="Describe reason"
+                />
+                <button
+                  className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold"
+                  onClick={() => setStep("section2_conditions")}
+                >
+                  Continue
+                </button>
+              </div>
+            )}
 
-      {step === "section2_dialysis_freq_other" && (
-        <div className="flex flex-col gap-6">
-          <BigTitle>Specify Frequency</BigTitle>
-          <TextField
-            label="Other frequency"
-            value={answers.dialysisFreqOther}
-            onChange={(v) => setAnswers({ ...answers, dialysisFreqOther: v })}
-            placeholder="Enter frequency"
-          />
-          <button className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold" onClick={() => setStep("section2_dialysis_where")}>
-            Continue
-          </button>
-        </div>
-      )}
+            {step === "section2_conditions" && (
+              <div className="flex flex-col gap-6">
+                <BigTitle>Long-term Health Conditions</BigTitle>
+                <div className="grid gap-4 w-full md:w-[540px]">
+                  {["Diabetes", "High blood pressure", "Heart disease / heart failure", "Breathing problems (e.g., asthma, COPD)", "Cancer", "Kidney disease", "Other"].map((label) => (
+                    <Chip
+                      key={label}
+                      label={label}
+                      selected={answers.conditions.includes(label)}
+                      onClick={() => {
+                        toggleCondition(label);
+                        if (label === "Other") setStep("section2_conditions_other");
+                      }}
+                    />
+                  ))}
+                </div>
+                <button
+                  className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold"
+                  onClick={() => setStep("section2_readmit")}
+                >
+                  Continue
+                </button>
+              </div>
+            )}
 
-      {step === "section2_dialysis_where" && (
-        <div className="flex flex-col gap-6 items-center">
-          <BigTitle>Where do you receive dialysis?</BigTitle>
-          <div className="grid gap-4 w-full md:w-[540px]">
-            {["At a dialysis center", "At home", "Other"].map((label) => (
-              <Chip
-                key={label}
-                label={label}
-                selected={answers.dialysisWhere === label}
-                onClick={() => {
-                  setAnswers({ ...answers, dialysisWhere: label });
-                  if (label === "Other") setStep("section2_dialysis_where_other");
-                  else setStep("section2_dialysis_transport");
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+            {step === "section2_conditions_other" && (
+              <div className="flex flex-col gap-6">
+                <BigTitle>Specify Other Condition</BigTitle>
+                <TextField
+                  label="Other Condition"
+                  value={answers.conditionOther}
+                  onChange={(v) => setAnswers({ ...answers, conditionOther: v })}
+                  placeholder="Describe condition"
+                />
+                <button
+                  className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold"
+                  onClick={() => setStep("section2_readmit")}
+                >
+                  Continue
+                </button>
+              </div>
+            )}
 
-      {step === "section2_dialysis_where_other" && (
-        <div className="flex flex-col gap-6">
-          <BigTitle>Specify Location</BigTitle>
-          <TextField
-            label="Other location"
-            value={answers.dialysisWhereOther}
-            onChange={(v) => setAnswers({ ...answers, dialysisWhereOther: v })}
-            placeholder="Enter location"
-          />
-          <button className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold" onClick={() => setStep("section2_dialysis_transport")}>
-            Continue
-          </button>
-        </div>
-      )}
+            {step === "section2_readmit" && (
+              <div className="flex flex-col gap-6 items-center">
+                <BigTitle>Have you been readmitted in last 30 days?</BigTitle>
+                <div className="grid gap-4 w-full md:w-[540px]">
+                  {["Yes", "No"].map((label) => (
+                    <Chip
+                      key={label}
+                      label={label}
+                      selected={answers.readmit === label}
+                      onClick={() => {
+                        setAnswers({ ...answers, readmit: label });
+                        setStep("section2_dialysis");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
 
-      {step === "section2_dialysis_transport" && (
-        <div className="flex flex-col gap-6 items-center">
-          <BigTitle>How do you get to dialysis?</BigTitle>
-          <div className="grid gap-4 w-full md:w-[540px]">
-            {["I drive myself or arrange my own transportation.", "A family member or friend always drives me.", "My transportation is arranged by:", "I use a medical transportation service."].map((label) => (
-              <Chip
-                key={label}
-                label={label}
-                selected={answers.dialysisTransport === label}
-                onClick={() => {
-                  setAnswers({ ...answers, dialysisTransport: label });
-                  if (label === "My transportation is arranged by:") setStep("section2_dialysis_transport_detail");
-                  else if (label === "I use a medical transportation service.") setStep("section2_dialysis_wheelchair");
-                  else setStep("section2_dialysis_travel_safe");
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+            {step === "section2_dialysis" && (
+              <div className="flex flex-col gap-6 items-center">
+                <BigTitle>Are you currently receiving dialysis?</BigTitle>
+                <div className="grid gap-4 w-full md:w-[540px]">
+                  {["Yes", "No"].map((label) => (
+                    <Chip
+                      key={label}
+                      label={label}
+                      selected={answers.dialysis === label}
+                      onClick={() => {
+                        setAnswers({ ...answers, dialysis: label });
+                        if (label === "Yes") setStep("section2_dialysis_freq");
+                        else setStep("section3_placeholder");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
 
-      {step === "section2_dialysis_transport_detail" && (
-        <div className="flex flex-col gap-6">
-          <BigTitle>Who arranges transportation?</BigTitle>
-          <div className="grid gap-4 w-full md:w-[540px]">
-            {["A Skilled Nursing Facility (SNF)", "My insurance company", "A social worker or case manager", "Other"].map((label) => (
-              <Chip
-                key={label}
-                label={label}
-                selected={answers.dialysisTransportDetail === label}
-                onClick={() => {
-                  setAnswers({ ...answers, dialysisTransportDetail: label });
-                  if (label === "Other") setStep("section2_dialysis_transport_detail_other");
-                  else setStep("section2_dialysis_travel_safe");
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+            {step === "section2_dialysis_freq" && (
+              <div className="flex flex-col gap-6 items-center">
+                <BigTitle>How often do you receive dialysis?</BigTitle>
+                <div className="grid gap-4 w-full md:w-[540px]">
+                  {["Three times a week", "Twice a week", "Other"].map((label) => (
+                    <Chip
+                      key={label}
+                      label={label}
+                      selected={answers.dialysisFreq === label}
+                      onClick={() => {
+                        setAnswers({ ...answers, dialysisFreq: label });
+                        if (label === "Other") setStep("section2_dialysis_freq_other");
+                        else setStep("section2_dialysis_where");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
 
-      {step === "section2_dialysis_transport_detail_other" && (
-        <div className="flex flex-col gap-6">
-          <BigTitle>Specify Who Arranges</BigTitle>
-          <TextField
-            label="Other arranger"
-            value={answers.dialysisTransportOther}
-            onChange={(v) => setAnswers({ ...answers, dialysisTransportOther: v })}
-            placeholder="Enter detail"
-          />
-          <button className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold" onClick={() => setStep("section2_dialysis_travel_safe")}>
-            Continue
-          </button>
-        </div>
-      )}
+            {step === "section2_dialysis_freq_other" && (
+              <div className="flex flex-col gap-6">
+                <BigTitle>Specify Frequency</BigTitle>
+                <TextField
+                  label="Other frequency"
+                  value={answers.dialysisFreqOther}
+                  onChange={(v) => setAnswers({ ...answers, dialysisFreqOther: v })}
+                  placeholder="Enter frequency"
+                />
+                <button className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold" onClick={() => setStep("section2_dialysis_where")}>
+                  Continue
+                </button>
+              </div>
+            )}
 
-      {step === "section2_dialysis_wheelchair" && (
-        <div className="flex flex-col gap-6 items-center">
-          <BigTitle>Wheelchair Accommodation?</BigTitle>
-          <div className="grid gap-4 w-full md:w-[540px]">
-            {["Yes", "No"].map((label) => (
-              <Chip
-                key={label}
-                label={label}
-                selected={answers.dialysisWheelchair === label}
-                onClick={() => {
-                  setAnswers({ ...answers, dialysisWheelchair: label });
-                  setStep("section2_dialysis_travel_safe");
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+            {step === "section2_dialysis_where" && (
+              <div className="flex flex-col gap-6 items-center">
+                <BigTitle>Where do you receive dialysis?</BigTitle>
+                <div className="grid gap-4 w-full md:w-[540px]">
+                  {["At a dialysis center", "At home", "Other"].map((label) => (
+                    <Chip
+                      key={label}
+                      label={label}
+                      selected={answers.dialysisWhere === label}
+                      onClick={() => {
+                        setAnswers({ ...answers, dialysisWhere: label });
+                        if (label === "Other") setStep("section2_dialysis_where_other");
+                        else setStep("section2_dialysis_transport");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
 
-      {step === "section2_dialysis_travel_safe" && (
-        <div className="flex flex-col gap-6 items-center">
-          <BigTitle>Do you feel safe traveling to dialysis?</BigTitle>
-          <div className="grid gap-4 w-full md:w-[540px]">
-            {["Yes, I can manage independently.", "No, I always need assistance or supervision."].map((label) => (
-              <Chip
-                key={label}
-                label={label}
-                selected={answers.dialysisTravelSafe === label}
-                onClick={() => {
-                  setAnswers({ ...answers, dialysisTravelSafe: label });
-                  setStep("section3_placeholder");
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+            {step === "section2_dialysis_where_other" && (
+              <div className="flex flex-col gap-6">
+                <BigTitle>Specify Location</BigTitle>
+                <TextField
+                  label="Other location"
+                  value={answers.dialysisWhereOther}
+                  onChange={(v) => setAnswers({ ...answers, dialysisWhereOther: v })}
+                  placeholder="Enter location"
+                />
+                <button className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold" onClick={() => setStep("section2_dialysis_transport")}>
+                  Continue
+                </button>
+              </div>
+            )}
 
-      {/* Simple handoff placeholder for Section 3 until implemented */}
-      {step === "section3_placeholder" && (
-        <div className="flex flex-col items-center gap-6">
-          <BigTitle>Next: Daily Activities & Mobility</BigTitle>
-          <button
-            className="rounded-2xl bg-[#5b3e86] text-white py-4 px-6 text-xl font-bold"
-            onClick={() => alert("Section 3 coming next")}
-          >
-            Continue
-          </button>
-        </div>
-      )}
+            {step === "section2_dialysis_transport" && (
+              <div className="flex flex-col gap-6 items-center">
+                <BigTitle>How do you get to dialysis?</BigTitle>
+                <div className="grid gap-4 w-full md:w-[540px]">
+                  {["I drive myself or arrange my own transportation.", "A family member or friend always drives me.", "My transportation is arranged by:", "I use a medical transportation service."].map((label) => (
+                    <Chip
+                      key={label}
+                      label={label}
+                      selected={answers.dialysisTransport === label}
+                      onClick={() => {
+                        setAnswers({ ...answers, dialysisTransport: label });
+                        if (label === "My transportation is arranged by:") setStep("section2_dialysis_transport_detail");
+                        else if (label === "I use a medical transportation service.") setStep("section2_dialysis_wheelchair");
+                        else setStep("section2_dialysis_travel_safe");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
 
-      {/* Fallback: if a step key is wrong, show a safe screen */}
-      {![
-        "demographics_language",
-        "demographics_language_other",
-        "demographics_interpreter",
-        "demographics_relation",
-        "demographics_relation_other",
-        "demographics_name",
-        "section2_about_health",
-        "section2_reason_other",
-        "section2_conditions",
-        "section2_conditions_other",
-        "section2_readmit",
-        "section2_dialysis",
-        "section2_dialysis_freq",
-        "section2_dialysis_freq_other",
-        "section2_dialysis_where",
-        "section2_dialysis_where_other",
-        "section2_dialysis_transport",
-        "section2_dialysis_transport_detail",
-        "section2_dialysis_transport_detail_other",
-        "section2_dialysis_wheelchair",
-        "section2_dialysis_travel_safe",
-        "section3_placeholder",
-      ].includes(step) && (
-        <div className="flex flex-col items-center gap-6">
-          <BigTitle>Loading…</BigTitle>
-          <button className="rounded-2xl bg-[#5b3e86] text-white py-4 px-6 text-xl font-bold" onClick={() => setStep("demographics_language")}>
-            Restart
-          </button>
-        </div>
-      )}
-    </Screen>
-  );
-}
+            {step === "section2_dialysis_transport_detail" && (
+              <div className="flex flex-col gap-6">
+                <BigTitle>Who arranges transportation?</BigTitle>
+                <div className="grid gap-4 w-full md:w-[540px]">
+                  {["A Skilled Nursing Facility (SNF)", "My insurance company", "A social worker or case manager", "Other"].map((label) => (
+                    <Chip
+                      key={label}
+                      label={label}
+                      selected={answers.dialysisTransportDetail === label}
+                      onClick={() => {
+                        setAnswers({ ...answers, dialysisTransportDetail: label });
+                        if (label === "Other") setStep("section2_dialysis_transport_detail_other");
+                        else setStep("section2_dialysis_travel_safe");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {step === "section2_dialysis_transport_detail_other" && (
+              <div className="flex flex-col gap-6">
+                <BigTitle>Specify Who Arranges</BigTitle>
+                <TextField
+                  label="Other arranger"
+                  value={answers.dialysisTransportOther}
+                  onChange={(v) => setAnswers({ ...answers, dialysisTransportOther: v })}
+                  placeholder="Enter detail"
+                />
+                <button className="rounded-2xl bg-[#5b3e86] text-white py-4 text-xl font-bold" onClick={() => setStep("section2_dialysis_travel_safe")}>
+                  Continue
+                </button>
+              </div>
+            )}
+
+            {step === "section2_dialysis_wheelchair" && (
+              <div className="flex flex-col gap-6 items-center">
+                <BigTitle>Wheelchair Accommodation?</BigTitle>
+                <div className="grid gap-4 w-full md:w-[540px]">
+                  {["Yes", "No"].map((label) => (
+                    <Chip
+                      key={label}
+                      label={label}
+                      selected={answers.dialysisWheelchair === label}
+                      onClick={() => {
+                        setAnswers({ ...answers, dialysisWheelchair: label });
+                        setStep("section2_dialysis_travel_safe");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {step === "section2_dialysis_travel_safe" && (
+              <div className="flex flex-col gap-6 items-center">
+                <BigTitle>Do you feel safe traveling to dialysis?</BigTitle>
+                <div className="grid gap-4 w-full md:w-[540px]">
+                  {["Yes, I can manage independently.", "No, I always need assistance or supervision."].map((label) => (
+                    <Chip
+                      key={label}
+                      label={label}
+                      selected={answers.dialysisTravelSafe === label}
+                      onClick={() => {
+                        setAnswers({ ...answers, dialysisTravelSafe: label });
+                        setStep("section3_placeholder");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Simple handoff placeholder for Section 3 until implemented */}
+            {step === "section3_placeholder" && (
+              <div className="flex flex-col items-center gap-6">
+                <BigTitle>Next: Daily Activities & Mobility</BigTitle>
+                <button
+                  className="rounded-2xl bg-[#5b3e86] text-white py-4 px-6 text-xl font-bold"
+                  onClick={() => alert("Section 3 coming next")}
+                >
+                  Continue
+                </button>
+              </div>
+            )}
+
+            {/* Fallback safety net */}
+            {![
+              "demographics_language",
+              "demographics_language_other",
+              "demographics_interpreter",
+              "demographics_relation",
+              "demographics_relation_other",
+              "demographics_name",
+              "section2_about_health",
+              "section2_reason_other",
+              "section2_conditions",
+              "section2_conditions_other",
+              "section2_readmit",
+              "section2_dialysis",
+              "section2_dialysis_freq",
+              "section2_dialysis_freq_other",
+              "section2_dialysis_where",
+              "section2_dialysis_where_other",
+              "section2_dialysis_transport",
+              "section2_dialysis_transport_detail",
+              "section2_dialysis_transport_detail_other",
+              "section2_dialysis_wheelchair",
+              "section2_dialysis_travel_safe",
+              "section3_placeholder",
+            ].includes(step) && (
+              <div className="flex flex-col items-center gap-6">
+                <BigTitle>Loading…</BigTitle>
+                <button className="rounded-2xl bg-[#5b3e86] text-white py-4 px-6 text-xl font-bold" onClick={() => setStep("demographics_language")}>Restart</button>
+              </div>
+            )}
+          </Screen>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
